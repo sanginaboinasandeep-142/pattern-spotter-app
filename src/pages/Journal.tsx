@@ -3,44 +3,64 @@ import { ChevronLeft, Send, Sparkles } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { AppLayout, PageHeader } from '@/components/AppLayout';
-import type { JournalEntry } from '@/types/app';
 import { cn } from '@/lib/utils';
+
+interface JournalEntry {
+  id: string;
+  date: string;
+  content: string;
+  aiSummary?: string;
+  themes?: string[];
+}
 
 interface JournalProps {
   entries: JournalEntry[];
   onBack: () => void;
-  onAddEntry: (content: string) => JournalEntry;
+  onAddEntry: (content: string) => Promise<any>;
 }
 
 export function Journal({ entries, onBack, onAddEntry }: JournalProps) {
   const [content, setContent] = useState('');
   const [recentEntry, setRecentEntry] = useState<JournalEntry | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const handleSubmit = () => {
-    if (!content.trim()) return;
-    const entry = onAddEntry(content.trim());
-    setRecentEntry(entry);
-    setContent('');
+  const handleSubmit = async () => {
+    if (!content.trim() || isSubmitting) return;
+    
+    setIsSubmitting(true);
+    const entry = await onAddEntry(content.trim());
+    
+    if (entry) {
+      const newEntry: JournalEntry = {
+        id: entry.id,
+        date: entry.date,
+        content: entry.content,
+      };
+      setRecentEntry(newEntry);
+      setContent('');
 
-    // Simulate AI summary (in real app, this would call an AI service)
-    setTimeout(() => {
-      setRecentEntry((prev) =>
-        prev
-          ? {
-              ...prev,
-              aiSummary: generateMockSummary(prev.content),
-              themes: extractThemes(prev.content),
-            }
-          : null
-      );
-    }, 1500);
+      // Simulate AI summary (in production, this would call an AI service)
+      setTimeout(() => {
+        setRecentEntry((prev) =>
+          prev
+            ? {
+                ...prev,
+                aiSummary: generateMockSummary(prev.content),
+                themes: extractThemes(prev.content),
+              }
+            : null
+        );
+      }, 1500);
+    }
+    
+    setIsSubmitting(false);
   };
 
   return (
     <AppLayout>
       <button
         onClick={onBack}
-        className="flex items-center gap-1 text-muted-foreground hover:text-foreground transition-smooth mb-4"
+        className="flex items-center gap-1 text-muted-foreground hover:text-foreground transition-all duration-300 mb-4"
       >
         <ChevronLeft className="w-5 h-5" />
         Back
@@ -64,11 +84,11 @@ export function Journal({ entries, onBack, onAddEntry }: JournalProps) {
             variant="calm"
             size="lg"
             onClick={handleSubmit}
-            disabled={!content.trim()}
+            disabled={!content.trim() || isSubmitting}
             className="w-full gap-2"
           >
             <Send className="w-4 h-4" />
-            Save Entry
+            {isSubmitting ? 'Saving...' : 'Save Entry'}
           </Button>
         </div>
 
@@ -145,7 +165,7 @@ export function Journal({ entries, onBack, onAddEntry }: JournalProps) {
         <div className="p-4 rounded-xl bg-secondary/30 border border-border">
           <p className="text-xs text-muted-foreground leading-relaxed">
             <span className="font-medium text-foreground">Safe space:</span> Your writing is
-            analyzed locally to identify themes and patterns. The AI will never diagnose, label
+            analyzed to identify themes and patterns. The AI will never diagnose, label
             conditions, or give medical advice.
           </p>
         </div>
