@@ -14,7 +14,120 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      check_ins: {
+        Row: {
+          created_at: string
+          date: string
+          emotional_states: string[]
+          energy_level: number
+          id: string
+          physical_symptoms: string[]
+          reflection: string | null
+          sleep_quality: number
+          stress_level: string
+          stress_score: number
+          user_id: string
+          workload_pressure: number
+        }
+        Insert: {
+          created_at?: string
+          date?: string
+          emotional_states?: string[]
+          energy_level: number
+          id?: string
+          physical_symptoms?: string[]
+          reflection?: string | null
+          sleep_quality: number
+          stress_level: string
+          stress_score?: number
+          user_id: string
+          workload_pressure: number
+        }
+        Update: {
+          created_at?: string
+          date?: string
+          emotional_states?: string[]
+          energy_level?: number
+          id?: string
+          physical_symptoms?: string[]
+          reflection?: string | null
+          sleep_quality?: number
+          stress_level?: string
+          stress_score?: number
+          user_id?: string
+          workload_pressure?: number
+        }
+        Relationships: []
+      }
+      journal_entries: {
+        Row: {
+          ai_summary: string | null
+          content: string
+          created_at: string
+          date: string
+          id: string
+          themes: string[] | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          ai_summary?: string | null
+          content: string
+          created_at?: string
+          date?: string
+          id?: string
+          themes?: string[] | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          ai_summary?: string | null
+          content?: string
+          created_at?: string
+          date?: string
+          id?: string
+          themes?: string[] | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      profiles: {
+        Row: {
+          age_range: string
+          created_at: string
+          has_consented: boolean
+          id: string
+          name: string | null
+          typical_sleep_hours: number
+          updated_at: string
+          user_id: string
+          work_type: string
+        }
+        Insert: {
+          age_range: string
+          created_at?: string
+          has_consented?: boolean
+          id?: string
+          name?: string | null
+          typical_sleep_hours?: number
+          updated_at?: string
+          user_id: string
+          work_type: string
+        }
+        Update: {
+          age_range?: string
+          created_at?: string
+          has_consented?: boolean
+          id?: string
+          name?: string | null
+          typical_sleep_hours?: number
+          updated_at?: string
+          user_id?: string
+          work_type?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
